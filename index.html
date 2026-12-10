@@ -66,6 +66,7 @@ nav{position:fixed;left:0;right:0;bottom:0;background:var(--surf);border-top:1px
 nav button{flex:1;border:0;background:none;padding:14px 0;font-size:13px;color:var(--mute);border-top:3px solid transparent}
 nav button[aria-current="page"]{color:var(--ink);font-weight:600;border-top-color:var(--ok)}
 #login{position:fixed;inset:0;z-index:9;background:var(--bg);display:flex;align-items:center;padding:24px}#login[hidden]{display:none}#login input{display:block;width:100%;margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--surf);color:var(--ink);font:inherit}#go{width:100%;margin-top:14px;padding:12px;border-radius:8px;border:0;background:var(--ink);color:var(--bg);font-weight:600}
+select{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--surf);color:var(--ink)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -119,16 +120,16 @@ nav button[aria-current="page"]{color:var(--ink);font-weight:600;border-top-colo
 <p class="note">Panel, sensör durumu ve grafikler canlı veridir. Üretim, alarm ve yapay zekâ kayıtları sonraki adımda bağlanacak.</p>
 </main>
 
-<div id="login"><div style="width:100%;max-width:360px;margin:0 auto"><h1>Giriş yap</h1><p class="sub">Mantar Üretim Tesisi</p><input id="em" type="email" placeholder="E-posta" autocomplete="username"><input id="pw" type="password" placeholder="Şifre" autocomplete="current-password"><button id="go">Giriş</button><div id="err" class="st w" style="margin-top:10px"></div></div></div>
+<div id="login"><div style="width:100%;max-width:360px;margin:0 auto"><h1 id="lt">Giriş yap</h1><p class="sub">Mantar Üretim Tesisi</p><input id="em" type="text" placeholder="Kullanıcı adı" autocomplete="username" autocapitalize="none" autocorrect="off"><input id="pw" type="password" placeholder="Şifre" autocomplete="current-password"><button id="go">Giriş</button><button id="sw" style="background:none;border:0;color:var(--mute);margin-top:12px;font:inherit;text-decoration:underline;cursor:pointer">Hesabın yok mu? Kayıt ol</button><div id="err" class="st w" style="margin-top:10px"></div></div></div>
 <nav id="nav"></nav>
 
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import {getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import {getDatabase,ref,onValue,query,limitToLast} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
+import {getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import {getDatabase,ref,onValue,query,limitToLast,get,set,remove} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
 import {firebaseConfig} from "./config.js";
 var $=function(s){return document.querySelector(s)};
-var S={t:null,h:null,c:null},last=0,role=2,R=["Yönetici","Operatör","İzleyici"];
+var S={t:null,h:null,c:null},last=0,role=-1,R=["Yönetici","Operatör","İzleyici"];function RL(r){return r<0?"Beklemede":R[r]}
 var M={
  t:{n:"Sıcaklık",u:"°C",min:10,max:35,lo:18,hi:24,mid:21.5,amp:1.8,f:function(v){return v.toFixed(1).replace(".",",")}},
  h:{n:"Nem",u:"%",min:50,max:100,lo:80,hi:95,mid:88,amp:4,f:function(v){return Math.round(v)}},
@@ -139,6 +140,7 @@ function verdict(m,v){return v<m.lo?"Düşük":v>m.hi?"Yüksek":"İdeal aralıkt
 function bar(m,v){return '<div class="bar"><i class="zone" style="left:'+pct(m.lo,m.min,m.max)+'%;width:'+(pct(m.hi,m.min,m.max)-pct(m.lo,m.min,m.max))+'%"></i><b class="mk" style="left:'+pct(v,m.min,m.max)+'%"></b></div>'}
 function panel(){
  var h="";
+ if(loaded&&role<0){$('[data-s="panel"]').innerHTML='<div class="rd"><div class="big" style="font-size:30px">Onay bekleniyor</div><p class="sub">Hesabın oluşturuldu. Yönetici sana bir rol atayınca veriler burada görünecek.</p></div>';return}
  ["t","h","c"].forEach(function(k){
   var m=M[k],v=S[k];if(v==null){h+='<div class="rd"><div class="top"><span class="n">'+m.n+'</span></div><div class="big">—</div></div>';return}var s=verdict(m,v);
   h+='<div class="rd"><div class="top"><span class="n">'+m.n+'</span><span class="st'+(s==="İdeal aralıkta"?"":" w")+'">'+s+'</span></div><div class="big">'+m.f(v)+'<small>'+m.u+'</small></div>'+bar(m,v)+'<div class="sc"><span>'+m.min+'</span><span>ideal '+m.lo+'–'+m.hi+'</span><span>'+m.max+'</span></div></div>';
@@ -181,7 +183,7 @@ function go(k){
 }
 T.forEach(function(t){var b=document.createElement("button");b.textContent=t[1];b.dataset.k=t[0];b.onclick=function(){go(t[0])};$("#nav").appendChild(b)});
 function applyRole(){
- $("#role").textContent=R[role];$("#cur").textContent=R[role];
+ $("#role").textContent=loaded?RL(role):"…";$("#cur").textContent=loaded?RL(role):"…";
  document.querySelectorAll("[data-r]").forEach(function(e){e.style.background=+e.dataset.r===role?"var(--zone)":"none";e.style.paddingLeft=+e.dataset.r===role?"10px":"0"});
  document.querySelectorAll("#ai button").forEach(function(b){b.disabled=role===2;b.title=role===2?"İzleyici bu işlemi yapamaz":""});
 }
@@ -189,18 +191,68 @@ document.querySelectorAll("#ai button").forEach(function(b){
  b.onclick=function(){$("#ai").innerHTML='<span class="st">'+b.dataset.a+' · '+R[role]+' · kayda alındı</span>'}
 });
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");
-var app=initializeApp(firebaseConfig),auth=getAuth(app),db=getDatabase(app),HIST=[],subs=[];
-function stop(){subs.forEach(function(f){f()});subs=[]}
-function listen(u){
- stop();
- subs.push(onValue(ref(db,"roller/"+u.uid),function(s){var i=R.indexOf(s.val());role=i<0?2:i;applyRole()}));
- subs.push(onValue(ref(db,"oda1/anlik"),function(s){var v=s.val();if(!v)return;S.t=v.t;S.h=v.h;S.c=v.c;last=v.ts?v.ts*1000:Date.now();panel()}));
- subs.push(onValue(query(ref(db,"oda1/gecmis"),limitToLast(2100)),function(s){HIST=[];s.forEach(function(c){HIST.push(c.val())});if(!$('[data-s="grafik"]').hidden)chart()}));
+var app=initializeApp(firebaseConfig),auth=getAuth(app),db=getDatabase(app),HIST=[],subs=[],dsubs=[],asubs=[],loaded=false,UL={},RO={},reg=false;
+function stop(a){a.forEach(function(f){f()});a.length=0}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function users(){
+ var el=$("#users");
+ if(role!==0){el.innerHTML="";return}
+ var ids=Object.keys(UL).sort(function(a,b){return (RO[a]?1:0)-(RO[b]?1:0)||String(UL[a].ad).localeCompare(String(UL[b].ad))});
+ var h='<h2>Kullanıcılar</h2>';
+ if(!ids.length)h+='<div class="it"><div class="d">Henüz kullanıcı yok.</div></div>';
+ ids.forEach(function(id){
+  var r=RO[id]||"Beklemede",me=auth.currentUser&&auth.currentUser.uid===id;
+  h+='<div class="it"><div class="r"><b>'+esc(UL[id].ad)+(me?" (sen)":"")+'</b><select data-u="'+esc(id)+'"'+(me?" disabled":"")+'>'+["Beklemede","İzleyici","Operatör","Yönetici","Cihaz"].map(function(o){return "<option"+(o===r?" selected":"")+">"+o+"</option>"}).join("")+'</select></div></div>';
+ });
+ el.innerHTML=h;
 }
-onAuthStateChanged(auth,function(u){$("#login").hidden=!!u;if(u)listen(u);else stop()});
-$("#go").onclick=function(){$("#err").textContent="";signInWithEmailAndPassword(auth,$("#em").value,$("#pw").value).catch(function(){$("#err").textContent="E-posta veya şifre hatalı."})};
-$('[data-s="roller"]').insertAdjacentHTML("beforeend",'<div class="act" style="margin-top:16px"><button id="out">Çıkış yap</button></div>');
+function attach(){
+ stop(dsubs);stop(asubs);
+ if(role<0){S.t=S.h=S.c=null;last=0;HIST=[];panel();chart();users();return}
+ dsubs.push(onValue(ref(db,"oda1/anlik"),function(s){var v=s.val();if(!v)return;S.t=v.t;S.h=v.h;S.c=v.c;last=v.ts?v.ts*1000:Date.now();panel()}));
+ dsubs.push(onValue(query(ref(db,"oda1/gecmis"),limitToLast(2100)),function(s){HIST=[];s.forEach(function(c){HIST.push(c.val())});if(!$('[data-s="grafik"]').hidden)chart()}));
+ if(role===0){
+  asubs.push(onValue(ref(db,"kullanicilar"),function(s){UL=s.val()||{};users()}));
+  asubs.push(onValue(ref(db,"roller"),function(s){RO=s.val()||{};users()}));
+ }
+ users();
+}
+function listen(u){
+ stop(subs);
+ subs.push(onValue(ref(db,"roller/"+u.uid),function(s){var i=R.indexOf(s.val()),ch=!loaded||i!==role;role=i;loaded=true;applyRole();panel();if(ch)attach()}));
+}
+$('[data-s="roller"]').insertAdjacentHTML("beforeend",'<div id="users"></div><div class="act" style="margin-top:16px"><button id="out">Çıkış yap</button></div>');
 $("#out").onclick=function(){signOut(auth)};
+$("#users").onchange=function(e){
+ var u=e.target.dataset.u;if(!u)return;var v=e.target.value;
+ (v==="Beklemede"?remove(ref(db,"roller/"+u)):set(ref(db,"roller/"+u),v)).catch(function(){alert("Rol değiştirilemedi.")});
+};
+onAuthStateChanged(auth,function(u){
+ $("#login").hidden=!!u;
+ if(u){
+  var ad=(u.email||"").split("@")[0].slice(0,30);
+  get(ref(db,"kullanicilar/"+u.uid)).then(function(s){if(!s.exists())set(ref(db,"kullanicilar/"+u.uid),{ad:ad})}).catch(function(){});
+  listen(u);
+ }else{
+  stop(subs);stop(dsubs);stop(asubs);
+  S.t=S.h=S.c=null;last=0;HIST=[];role=-1;loaded=false;UL={};RO={};applyRole();panel();users();
+ }
+});
+function toE(s){return s.indexOf("@")>0?s:s+"@mantar.local"}
+function msg(c){
+ return {"auth/email-already-in-use":"Bu kullanıcı adı alınmış.","auth/weak-password":"Şifre en az 6 karakter olmalı.","auth/invalid-credential":"Kullanıcı adı veya şifre hatalı.","auth/wrong-password":"Kullanıcı adı veya şifre hatalı.","auth/user-not-found":"Kullanıcı adı veya şifre hatalı.","auth/invalid-email":"Kullanıcı adı geçersiz.","auth/network-request-failed":"Bağlantı hatası. İnternetini kontrol et.","auth/too-many-requests":"Çok fazla deneme. Biraz bekleyip tekrar dene."}[c]||"İşlem başarısız ("+c+").";
+}
+$("#sw").onclick=function(){
+ reg=!reg;$("#lt").textContent=reg?"Kayıt ol":"Giriş yap";$("#go").textContent=reg?"Kayıt ol":"Giriş";
+ $("#sw").textContent=reg?"Hesabın var mı? Giriş yap":"Hesabın yok mu? Kayıt ol";$("#err").textContent="";
+ $("#pw").autocomplete=reg?"new-password":"current-password";
+};
+$("#go").onclick=function(){
+ var u=$("#em").value.trim().toLowerCase(),p=$("#pw").value,er=$("#err");er.textContent="";
+ if(reg&&!/^[a-z0-9._]{3,20}$/.test(u)){er.textContent="Kullanıcı adı 3-20 karakter olmalı. Küçük harf (Türkçe harf hariç), rakam, nokta veya alt çizgi kullan.";return}
+ if(reg&&p.length<6){er.textContent="Şifre en az 6 karakter olmalı.";return}
+ (reg?createUserWithEmailAndPassword(auth,toE(u),p):signInWithEmailAndPassword(auth,toE(u),p)).catch(function(e){er.textContent=msg(e.code)});
+};
 setInterval(panel,1000);
 panel();chart();applyRole();go("panel");
 </script>
