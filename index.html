@@ -66,6 +66,7 @@ nav{position:fixed;left:0;right:0;bottom:0;background:var(--surf);border-top:1px
 nav button{flex:1;border:0;background:none;padding:14px 0;font-size:13px;color:var(--mute);border-top:3px solid transparent}
 nav button[aria-current="page"]{color:var(--ink);font-weight:600;border-top-color:var(--ok)}
 #login{position:fixed;inset:0;z-index:9;background:var(--bg);display:flex;align-items:center;padding:24px}#login[hidden]{display:none}#login input{display:block;width:100%;margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--surf);color:var(--ink);font:inherit}#go{width:100%;margin-top:14px;padding:12px;border-radius:8px;border:0;background:var(--ink);color:var(--bg);font-weight:600}
+.kick{border:1px solid var(--bad);color:var(--bad);background:none;border-radius:8px;padding:6px 10px;font:inherit;font-size:14px;cursor:pointer}
 select{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--surf);color:var(--ink)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -129,7 +130,7 @@ import {getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,onAuth
 import {getDatabase,ref,onValue,query,limitToLast,get,set,remove} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
 import {firebaseConfig} from "./config.js";
 var $=function(s){return document.querySelector(s)};
-var S={t:null,h:null,c:null},last=0,role=-1,R=["Yönetici","Operatör","İzleyici"];function RL(r){return r<0?"Beklemede":R[r]}
+var S={t:null,h:null,c:null},last=0,role=-1,R=["Yönetici","Operatör","İzleyici"];function RL(r){return r<0?(blocked?"Engelli":"Beklemede"):R[r]}
 var M={
  t:{n:"Sıcaklık",u:"°C",min:10,max:35,lo:18,hi:24,mid:21.5,amp:1.8,f:function(v){return v.toFixed(1).replace(".",",")}},
  h:{n:"Nem",u:"%",min:50,max:100,lo:80,hi:95,mid:88,amp:4,f:function(v){return Math.round(v)}},
@@ -140,7 +141,7 @@ function verdict(m,v){return v<m.lo?"Düşük":v>m.hi?"Yüksek":"İdeal aralıkt
 function bar(m,v){return '<div class="bar"><i class="zone" style="left:'+pct(m.lo,m.min,m.max)+'%;width:'+(pct(m.hi,m.min,m.max)-pct(m.lo,m.min,m.max))+'%"></i><b class="mk" style="left:'+pct(v,m.min,m.max)+'%"></b></div>'}
 function panel(){
  var h="";
- if(loaded&&role<0){$('[data-s="panel"]').innerHTML='<div class="rd"><div class="big" style="font-size:30px">Onay bekleniyor</div><p class="sub">Hesabın oluşturuldu. Yönetici sana bir rol atayınca veriler burada görünecek.</p></div>';return}
+ if(loaded&&role<0){$('[data-s="panel"]').innerHTML='<div class="rd"><div class="big" style="font-size:30px">'+(blocked?'Hesabın engellendi</div><p class="sub">Yönetici hesabına erişimi kapattı.</p>':'Onay bekleniyor</div><p class="sub">Hesabın oluşturuldu. Yönetici sana bir rol atayınca veriler burada görünecek.</p>')+'</div>';return}
  ["t","h","c"].forEach(function(k){
   var m=M[k],v=S[k];if(v==null){h+='<div class="rd"><div class="top"><span class="n">'+m.n+'</span></div><div class="big">—</div></div>';return}var s=verdict(m,v);
   h+='<div class="rd"><div class="top"><span class="n">'+m.n+'</span><span class="st'+(s==="İdeal aralıkta"?"":" w")+'">'+s+'</span></div><div class="big">'+m.f(v)+'<small>'+m.u+'</small></div>'+bar(m,v)+'<div class="sc"><span>'+m.min+'</span><span>ideal '+m.lo+'–'+m.hi+'</span><span>'+m.max+'</span></div></div>';
@@ -191,18 +192,18 @@ document.querySelectorAll("#ai button").forEach(function(b){
  b.onclick=function(){$("#ai").innerHTML='<span class="st">'+b.dataset.a+' · '+R[role]+' · kayda alındı</span>'}
 });
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");
-var app=initializeApp(firebaseConfig),auth=getAuth(app),db=getDatabase(app),HIST=[],subs=[],dsubs=[],asubs=[],loaded=false,UL={},RO={},reg=false;
+var app=initializeApp(firebaseConfig),auth=getAuth(app),db=getDatabase(app),HIST=[],subs=[],dsubs=[],asubs=[],loaded=false,blocked=false,UL={},RO={},reg=false;
 function stop(a){a.forEach(function(f){f()});a.length=0}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function users(){
  var el=$("#users");
  if(role!==0){el.innerHTML="";return}
- var ids=Object.keys(UL).sort(function(a,b){return (RO[a]?1:0)-(RO[b]?1:0)||String(UL[a].ad).localeCompare(String(UL[b].ad))});
+ var k=function(i){return RO[i]==="Engelli"?2:RO[i]?1:0};var ids=Object.keys(UL).sort(function(a,b){return k(a)-k(b)||String(UL[a].ad).localeCompare(String(UL[b].ad))});
  var h='<h2>Kullanıcılar</h2>';
  if(!ids.length)h+='<div class="it"><div class="d">Henüz kullanıcı yok.</div></div>';
  ids.forEach(function(id){
   var r=RO[id]||"Beklemede",me=auth.currentUser&&auth.currentUser.uid===id;
-  h+='<div class="it"><div class="r"><b>'+esc(UL[id].ad)+(me?" (sen)":"")+'</b><select data-u="'+esc(id)+'"'+(me?" disabled":"")+'>'+["Beklemede","İzleyici","Operatör","Yönetici","Cihaz"].map(function(o){return "<option"+(o===r?" selected":"")+">"+o+"</option>"}).join("")+'</select></div></div>';
+  h+='<div class="it"><div class="r"><b>'+esc(UL[id].ad)+(me?" (sen)":"")+'</b><span style="display:flex;gap:8px"><select data-u="'+esc(id)+'"'+(me?" disabled":"")+'>'+["Beklemede","İzleyici","Operatör","Yönetici","Cihaz","Engelli"].map(function(o){return "<option"+(o===r?" selected":"")+">"+o+"</option>"}).join("")+'</select>'+(me||r==="Engelli"?"":'<button class="kick" data-k="'+esc(id)+'">Çıkar</button>')+'</span></div></div>';
  });
  el.innerHTML=h;
 }
@@ -219,10 +220,11 @@ function attach(){
 }
 function listen(u){
  stop(subs);
- subs.push(onValue(ref(db,"roller/"+u.uid),function(s){var i=R.indexOf(s.val()),ch=!loaded||i!==role;role=i;loaded=true;applyRole();panel();if(ch)attach()}));
+ subs.push(onValue(ref(db,"roller/"+u.uid),function(s){var v=s.val(),i=R.indexOf(v),ch=!loaded||i!==role;blocked=v==="Engelli";role=i;loaded=true;applyRole();panel();if(ch)attach()}));
 }
 $('[data-s="roller"]').insertAdjacentHTML("beforeend",'<div id="users"></div><div class="act" style="margin-top:16px"><button id="out">Çıkış yap</button></div>');
 $("#out").onclick=function(){signOut(auth)};
+$("#users").onclick=function(e){var u=e.target.dataset.k;if(!u)return;if(confirm("Bu kullanıcı çıkarılsın mı? Verilere erişemeyecek."))set(ref(db,"roller/"+u),"Engelli").catch(function(){alert("İşlem başarısız.")})};
 $("#users").onchange=function(e){
  var u=e.target.dataset.u;if(!u)return;var v=e.target.value;
  (v==="Beklemede"?remove(ref(db,"roller/"+u)):set(ref(db,"roller/"+u),v)).catch(function(){alert("Rol değiştirilemedi.")});
@@ -235,7 +237,7 @@ onAuthStateChanged(auth,function(u){
   listen(u);
  }else{
   stop(subs);stop(dsubs);stop(asubs);
-  S.t=S.h=S.c=null;last=0;HIST=[];role=-1;loaded=false;UL={};RO={};applyRole();panel();users();
+  S.t=S.h=S.c=null;last=0;HIST=[];role=-1;loaded=false;blocked=false;UL={};RO={};applyRole();panel();users();
  }
 });
 function toE(s){return s.indexOf("@")>0?s:s+"@mantar.local"}
