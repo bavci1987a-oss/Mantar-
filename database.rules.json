@@ -1,0 +1,15 @@
+{
+ "rules": {
+  ".read": false,
+  ".write": false,
+  "roller": {
+   "$uid": {
+    ".read": "auth.uid === $uid"
+   }
+  },
+  "oda1": {
+   ".read": "auth != null",
+   ".write": "auth != null && root.child('roller/'+auth.uid).val() === 'Cihaz'"
+  }
+ }
+}

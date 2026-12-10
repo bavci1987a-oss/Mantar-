@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Mantar Üretim Tesisi</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1c3326">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=Instrument+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f2f5ea;--ink:#1c3326;--mute:#5d7064;--line:#d6dfc9;--surf:#fbfcf6;--zone:#cfe3bd;--ok:#4f8a3c;--warn:#b9760f;--bad:#b3402f;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101a14;--ink:#e6efdc;--mute:#9bb0a0;--line:#26382d;--surf:#17241c;--zone:#2c4a30;--ok:#8cc46f;--warn:#e3a84a;--bad:#e8806e}}
+:root[data-theme="dark"]{--bg:#101a14;--ink:#e6efdc;--mute:#9bb0a0;--line:#26382d;--surf:#17241c;--zone:#2c4a30;--ok:#8cc46f;--warn:#e3a84a;--bad:#e8806e}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.45 "Instrument Sans",system-ui,sans-serif}
+main{max-width:480px;margin:0 auto;padding:20px 20px 96px}
+h1,h2,.big,.v{font-family:"Bricolage Grotesque",system-ui,sans-serif;margin:0}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:8px}
+h1{font-size:24px;font-weight:700;line-height:1.15}
+.sub{color:var(--mute);font-size:14px}
+h2{font-size:19px;font-weight:700;margin:26px 0 4px}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--ok);outline-offset:2px}
+.chip{border:1px solid var(--line);background:var(--surf);border-radius:999px;padding:5px 12px;font-size:13px;white-space:nowrap}
+.rd{padding:16px 0;border-bottom:1px solid var(--line)}
+.top{display:flex;justify-content:space-between;align-items:baseline}
+.n{color:var(--mute);font-size:15px}
+.st{font-weight:600;font-size:14px;color:var(--ok)}
+.st.w{color:var(--warn)}
+.big{font-size:56px;font-weight:700;line-height:1.05;letter-spacing:-.03em}
+.big small{font-size:20px;font-weight:500;letter-spacing:0;margin-left:3px}
+.bar{position:relative;height:10px;border-radius:5px;background:var(--line);margin-top:10px}
+.bar .zone{position:absolute;top:0;bottom:0;border-radius:5px;background:var(--zone)}
+.bar .mk{position:absolute;top:-4px;width:4px;height:18px;margin-left:-2px;border-radius:2px;background:var(--ink);transition:left .6s}
+.sc{display:flex;justify-content:space-between;color:var(--mute);font-size:12px;margin-top:6px}
+.it{padding:13px 0;border-bottom:1px solid var(--line)}
+.it .r{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.it .d{color:var(--mute);font-size:14px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);margin-right:8px}
+.dot.w{background:var(--warn)}
+.pl{font-size:12px;border-radius:999px;padding:2px 9px;border:1px solid var(--line);color:var(--mute);white-space:nowrap}
+.pl.w{color:var(--warn);border-color:var(--warn)}
+.pl.b{color:var(--bad);border-color:var(--bad)}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.seg button{border:1px solid var(--line);background:none;border-radius:999px;padding:6px 14px;font-size:14px}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chart{background:var(--surf);border:1px solid var(--line);border-radius:12px;padding:12px 8px 6px}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:12px}
+.card h3{margin:0 0 2px;font-size:16px}
+.card p{margin:4px 0 10px;color:var(--mute);font-size:14px}
+.act{display:flex;gap:8px}
+.act button{border:1px solid var(--line);background:none;border-radius:8px;padding:7px 14px;font-size:14px}
+.act button.p{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.act button:disabled{opacity:.45;cursor:not-allowed}
+.note{color:var(--mute);font-size:13px;margin-top:20px}
+.off{opacity:.55}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--surf);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{flex:1;border:0;background:none;padding:14px 0;font-size:13px;color:var(--mute);border-top:3px solid transparent}
+nav button[aria-current="page"]{color:var(--ink);font-weight:600;border-top-color:var(--ok)}
+#login{position:fixed;inset:0;z-index:9;background:var(--bg);display:flex;align-items:center;padding:24px}#login[hidden]{display:none}#login input{display:block;width:100%;margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--surf);color:var(--ink);font:inherit}#go{width:100%;margin-top:14px;padding:12px;border-radius:8px;border:0;background:var(--ink);color:var(--bg);font-weight:600}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div><h1>Mantar Üretim Tesisi</h1><div class="sub">Meyveleme odası 1 · Parti 12-A · <span id="ago">şimdi güncellendi</span></div></div>
+  <button class="chip" id="role" aria-label="Rolü değiştir"></button>
+</header>
+
+<section data-s="panel"></section>
+
+<section data-s="grafik" hidden>
+  <h2>Grafikler</h2>
+  <div class="seg" id="per"></div>
+  <div class="chart"><svg id="chart" viewBox="0 0 320 150" role="img" aria-label="Seçili ölçümün grafiği"></svg></div>
+  <div class="seg" id="met"></div>
+</section>
+
+<section data-s="uretim" hidden>
+  <h2>Üretim partileri</h2>
+  <div class="it"><div class="r"><b>Parti 12-A</b><span class="pl">Meyveleme</span></div><div class="d">120 blok · başlangıç 12 Kas 2026</div></div>
+  <div class="it"><div class="r"><b>Parti 11-B</b><span class="pl">Hasat bitti</span></div><div class="d">96 blok · başlangıç 28 Eki 2026</div></div>
+  <h2>Hasat kayıtları · Parti 11-B</h2>
+  <div class="it"><div class="r"><span>18 Kas 2026</span><b>41,5 kg</b></div></div>
+  <div class="it"><div class="r"><span>27 Kas 2026</span><b>28,0 kg</b></div></div>
+  <div class="it"><div class="r"><b>Toplam verim</b><b>69,5 kg</b></div><div class="d">Blok başına ortalama 0,72 kg</div></div>
+</section>
+
+<section data-s="alarm" hidden>
+  <h2>Alarm ve uyarı geçmişi</h2>
+  <div class="it"><div class="r"><b>CO₂ yüksek: 1.350 ppm</b><span class="pl b">Açık</span></div><div class="d">Bugün 14:20 · Oda 1</div></div>
+  <div class="it"><div class="r"><b>Kapı yanı sensörü gecikmeli</b><span class="pl w">Uyarı</span></div><div class="d">Bugün 15:48 · 4 dk veri yok</div></div>
+  <div class="it"><div class="r"><b>Sıcaklık ani düştü</b><span class="pl">Çözüldü</span></div><div class="d">Dün 03:10 · 1,8°C / 10 dk</div></div>
+  <div class="it"><div class="r"><b>Nem alt sınırın altında</b><span class="pl">Çözüldü</span></div><div class="d">6 Ara 21:05 · %76</div></div>
+</section>
+
+<section data-s="zeka" hidden>
+  <h2>Yapay zekâ analizi</h2>
+  <p class="sub">Yapay zekâ cihazları kendisi çalıştırmaz. Öneriler sorumlu kullanıcıya sunulur.</p>
+  <div class="card"><div class="r top"><h3>Anormallik tespiti</h3><span class="pl w">Yüksek öncelik</span></div>
+    <p>14:20’de CO₂ 20 dakikada 780’den 1.350 ppm’e çıktı. Önceki 7 günde böyle bir sıçrama yok. Havalandırma ya da sensör hatası olabilir.</p></div>
+  <div class="card"><div class="r top"><h3>Bakım uyarısı</h3><span class="pl w">Yüksek öncelik</span></div>
+    <p>Kapı yanı sensörü 4 dakikadır veri göndermiyor. Bağlantıyı ve beslemeyi kontrol et.</p></div>
+  <div class="card"><div class="r top"><h3>Eğilim analizi</h3><span class="pl w">Yüksek öncelik</span></div>
+    <p>Son 7 günde gece nemi ortalama %3 düştü; sıcaklık sabit. CO₂ gündüz saatlerinde yükseliyor.</p></div>
+  <div class="card"><div class="r top"><h3>Üretim önerisi</h3><span class="pl">Orta öncelik</span></div>
+    <p>Parti 12-A meyveleme aşamasında ve CO₂ üst sınıra yakın. Havalandırma süresini artırmayı değerlendir.</p>
+    <div class="act" id="ai"><button class="p" data-a="Onaylandı">Onayla</button><button data-a="Ertelendi">Şimdilik geç</button></div></div>
+  <div class="card"><div class="r top"><h3>Üretim analizi</h3><span class="pl">Orta öncelik</span></div>
+    <p>Parti 11-B verimi için yeterli veri var. Karşılaştırma için en az bir parti daha gerekiyor.</p></div>
+  <div class="card off"><div class="r top"><h3>Görüntü analizi</h3><span class="pl">İleri aşama</span></div>
+    <p>Kamera ile gelişim takibi sonraki sürümde. Doğrulanmadan hastalık teşhisi olarak sunulmayacak.</p></div>
+</section>
+
+<section data-s="roller" hidden>
+  <h2>Kullanıcı rolleri</h2>
+  <p class="sub">Şu anki rol: <b id="cur"></b>.</p>
+  <div class="it" data-r="0"><div class="r"><b>Yönetici</b></div><div class="d">Tümünü görür, kullanıcı ve eşik yönetir, önerileri onaylar.</div></div>
+  <div class="it" data-r="1"><div class="r"><b>Operatör</b></div><div class="d">Panel, kayıtlar ve alarmları görür; hasat girer; önerileri onaylar.</div></div>
+  <div class="it" data-r="2"><div class="r"><b>İzleyici</b></div><div class="d">Yalnızca görüntüler. Kayıt giremez, öneri onaylayamaz.</div></div>
+</section>
+
+<p class="note">Panel, sensör durumu ve grafikler canlı veridir. Üretim, alarm ve yapay zekâ ekranları şimdilik örnek kayıtlarla gösteriliyor.</p>
+</main>
+
+<div id="login"><div style="width:100%;max-width:360px;margin:0 auto"><h1>Giriş yap</h1><p class="sub">Mantar Üretim Tesisi</p><input id="em" type="email" placeholder="E-posta" autocomplete="username"><input id="pw" type="password" placeholder="Şifre" autocomplete="current-password"><button id="go">Giriş</button><div id="err" class="st w" style="margin-top:10px"></div></div></div>
+<nav id="nav"></nav>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import {getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import {getDatabase,ref,onValue,query,limitToLast} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
+import {firebaseConfig} from "./config.js";
+var $=function(s){return document.querySelector(s)};
+var S={t:null,h:null,c:null},last=0,role=2,R=["Yönetici","Operatör","İzleyici"];
+var M={
+ t:{n:"Sıcaklık",u:"°C",min:10,max:35,lo:18,hi:24,mid:21.5,amp:1.8,f:function(v){return v.toFixed(1).replace(".",",")}},
+ h:{n:"Bağıl nem",u:"%",min:50,max:100,lo:80,hi:95,mid:88,amp:4,f:function(v){return Math.round(v)}},
+ c:{n:"CO₂",u:" ppm",min:300,max:2000,lo:400,hi:1000,mid:750,amp:180,f:function(v){return Math.round(v)}}
+};
+function pct(v,a,b){return Math.max(0,Math.min(100,(v-a)/(b-a)*100))}
+function verdict(m,v){return v<m.lo?"Düşük":v>m.hi?"Yüksek":"İdeal aralıkta"}
+function bar(m,v){return '<div class="bar"><i class="zone" style="left:'+pct(m.lo,m.min,m.max)+'%;width:'+(pct(m.hi,m.min,m.max)-pct(m.lo,m.min,m.max))+'%"></i><b class="mk" style="left:'+pct(v,m.min,m.max)+'%"></b></div>'}
+function panel(){
+ var h="";
+ ["t","h","c"].forEach(function(k){
+  var m=M[k],v=S[k];if(v==null){h+='<div class="rd"><div class="top"><span class="n">'+m.n+'</span></div><div class="big">—</div></div>';return}var s=verdict(m,v);
+  h+='<div class="rd"><div class="top"><span class="n">'+m.n+'</span><span class="st'+(s==="İdeal aralıkta"?"":" w")+'">'+s+'</span></div><div class="big">'+m.f(v)+'<small>'+m.u+'</small></div>'+bar(m,v)+'<div class="sc"><span>'+m.min+'</span><span>ideal '+m.lo+'–'+m.hi+'</span><span>'+m.max+'</span></div></div>';
+ });
+ var s=last?Math.round((Date.now()-last)/1000):null,old=s!=null&&s>120;
+ var ag=s==null?"veri yok":s<60?s+" sn önce":Math.round(s/60)+" dk önce";
+ h+='<h2>Sensör durumu</h2><div class="it"><div class="r"><span><i class="dot'+(old||s==null?" w":"")+'"></i>Oda 1 sensörleri</span><span class="d">'+ag+(old?" · gecikmeli":"")+'</span></div></div>';
+ $('[data-s="panel"]').innerHTML=h;
+ $("#ago").textContent=s==null?"veri bekleniyor":ag;
+}
+var per="g",met="t",PN={g:"Günlük",h:"Haftalık",p:"Parti"};
+function seg(el,items,cur,fn){
+ el.innerHTML="";
+ Object.keys(items).forEach(function(k){
+  var b=document.createElement("button");b.textContent=items[k];b.setAttribute("aria-pressed",k===cur);
+  b.onclick=function(){fn(k)};el.appendChild(b);
+ });
+}
+function chart(){
+ seg($("#per"),PN,per,function(k){per=k;chart()});
+ seg($("#met"),{t:"Sıcaklık",h:"Nem",c:"CO₂"},met,function(k){met=k;chart()});
+ var m=M[met],span={g:864e5,h:6048e5,p:1e15}[per],now=Date.now();
+ var H=HIST.filter(function(r){return now-r.ts*1000<=span&&r[met]!=null});
+ var n=H.length,pts=H.map(function(r){return r[met]});
+ if(n<2){$("#chart").innerHTML='<text x="160" y="75" text-anchor="middle" font-size="13" fill="var(--mute)">Henüz yeterli veri yok</text>';return}
+ var x=function(i){return 34+i*(278/(n-1))},y=function(v){return 125-pct(v,m.min,m.max)*1.15};
+ var d=pts.map(function(v,i){return (i?"L":"M")+x(i).toFixed(1)+" "+y(v).toFixed(1)}).join(" ");
+ var lab={g:"24 sa önce",h:"7 gün önce",p:"parti başı"}[per];
+ var an="";
+ $("#chart").innerHTML='<rect x="34" y="'+y(m.hi)+'" width="278" height="'+(y(m.lo)-y(m.hi))+'" rx="4" fill="var(--zone)"/>'+
+ '<path d="'+d+'" fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>'+an+
+ '<circle cx="'+x(n-1)+'" cy="'+y(pts[n-1])+'" r="4.5" fill="var(--ink)"/>'+
+ '<g fill="var(--mute)" font-size="10"><text x="0" y="'+(y(m.hi)+3)+'">'+m.hi+'</text><text x="0" y="'+(y(m.lo)+3)+'">'+m.lo+'</text><text x="34" y="146">'+lab+'</text><text x="312" y="146" text-anchor="end">şimdi</text></g>';
+}
+var T=[["panel","Panel"],["grafik","Grafik"],["uretim","Üretim"],["alarm","Alarm"],["zeka","Zekâ"],["roller","Roller"]];
+function go(k){
+ document.querySelectorAll("section[data-s]").forEach(function(s){s.hidden=s.dataset.s!==k});
+ $("#nav").querySelectorAll("button").forEach(function(b){b.removeAttribute("aria-current");if(b.dataset.k===k)b.setAttribute("aria-current","page")});
+ window.scrollTo(0,0);
+}
+T.forEach(function(t){var b=document.createElement("button");b.textContent=t[1];b.dataset.k=t[0];b.onclick=function(){go(t[0])};$("#nav").appendChild(b)});
+function applyRole(){
+ $("#role").textContent=R[role];$("#cur").textContent=R[role];
+ document.querySelectorAll("[data-r]").forEach(function(e){e.style.background=+e.dataset.r===role?"var(--zone)":"none";e.style.paddingLeft=+e.dataset.r===role?"10px":"0"});
+ document.querySelectorAll("#ai button").forEach(function(b){b.disabled=role===2;b.title=role===2?"İzleyici bu işlemi yapamaz":""});
+}
+document.querySelectorAll("#ai button").forEach(function(b){
+ b.onclick=function(){$("#ai").innerHTML='<span class="st">'+b.dataset.a+' · '+R[role]+' · kayda alındı</span>'}
+});
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");
+var app=initializeApp(firebaseConfig),auth=getAuth(app),db=getDatabase(app),HIST=[],subs=[];
+function stop(){subs.forEach(function(f){f()});subs=[]}
+function listen(u){
+ stop();
+ subs.push(onValue(ref(db,"roller/"+u.uid),function(s){var i=R.indexOf(s.val());role=i<0?2:i;applyRole()}));
+ subs.push(onValue(ref(db,"oda1/anlik"),function(s){var v=s.val();if(!v)return;S.t=v.t;S.h=v.h;S.c=v.c;last=v.ts?v.ts*1000:Date.now();panel()}));
+ subs.push(onValue(query(ref(db,"oda1/gecmis"),limitToLast(2100)),function(s){HIST=[];s.forEach(function(c){HIST.push(c.val())});if(!$('[data-s="grafik"]').hidden)chart()}));
+}
+onAuthStateChanged(auth,function(u){$("#login").hidden=!!u;if(u)listen(u);else stop()});
+$("#go").onclick=function(){$("#err").textContent="";signInWithEmailAndPassword(auth,$("#em").value,$("#pw").value).catch(function(){$("#err").textContent="E-posta veya şifre hatalı."})};
+$('[data-s="roller"]').insertAdjacentHTML("beforeend",'<div class="act" style="margin-top:16px"><button id="out">Çıkış yap</button></div>');
+$("#out").onclick=function(){signOut(auth)};
+setInterval(panel,1000);
+panel();chart();applyRole();go("panel");
+</script>
+</body>
+</html>
