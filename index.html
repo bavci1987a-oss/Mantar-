@@ -87,38 +87,25 @@ nav button[aria-current="page"]{color:var(--ink);font-weight:600;border-top-colo
 
 <section data-s="uretim" hidden>
   <h2>Üretim partileri</h2>
-  <div class="it"><div class="r"><b>Parti 12-A</b><span class="pl">Meyveleme</span></div><div class="d">120 blok · başlangıç 12 Kas 2026</div></div>
-  <div class="it"><div class="r"><b>Parti 11-B</b><span class="pl">Hasat bitti</span></div><div class="d">96 blok · başlangıç 28 Eki 2026</div></div>
-  <h2>Hasat kayıtları · Parti 11-B</h2>
-  <div class="it"><div class="r"><span>18 Kas 2026</span><b>41,5 kg</b></div></div>
-  <div class="it"><div class="r"><span>27 Kas 2026</span><b>28,0 kg</b></div></div>
-  <div class="it"><div class="r"><b>Toplam verim</b><b>69,5 kg</b></div><div class="d">Blok başına ortalama 0,72 kg</div></div>
+  <div class="it"><div class="d">Henüz parti kaydı yok. Parti, blok sayısı ve başlangıç tarihi burada listelenecek.</div></div>
+  <h2>Hasat kayıtları</h2>
+  <div class="it"><div class="d">Henüz hasat kaydı yok. Hasat tarihi, miktarı ve toplam verim burada görünecek.</div></div>
 </section>
 
 <section data-s="alarm" hidden>
   <h2>Alarm ve uyarı geçmişi</h2>
-  <div class="it"><div class="r"><b>CO₂ yüksek: 1.350 ppm</b><span class="pl b">Açık</span></div><div class="d">Bugün 14:20 · Oda 1</div></div>
-  <div class="it"><div class="r"><b>Kapı yanı sensörü gecikmeli</b><span class="pl w">Uyarı</span></div><div class="d">Bugün 15:48 · 4 dk veri yok</div></div>
-  <div class="it"><div class="r"><b>Sıcaklık ani düştü</b><span class="pl">Çözüldü</span></div><div class="d">Dün 03:10 · 1,8°C / 10 dk</div></div>
-  <div class="it"><div class="r"><b>Nem alt sınırın altında</b><span class="pl">Çözüldü</span></div><div class="d">6 Ara 21:05 · %76</div></div>
+  <div class="it"><div class="d">Henüz alarm kaydı yok.</div></div>
 </section>
 
 <section data-s="zeka" hidden>
   <h2>Yapay zekâ analizi</h2>
   <p class="sub">Yapay zekâ cihazları kendisi çalıştırmaz. Öneriler sorumlu kullanıcıya sunulur.</p>
-  <div class="card"><div class="r top"><h3>Anormallik tespiti</h3><span class="pl w">Yüksek öncelik</span></div>
-    <p>14:20’de CO₂ 20 dakikada 780’den 1.350 ppm’e çıktı. Önceki 7 günde böyle bir sıçrama yok. Havalandırma ya da sensör hatası olabilir.</p></div>
-  <div class="card"><div class="r top"><h3>Bakım uyarısı</h3><span class="pl w">Yüksek öncelik</span></div>
-    <p>Kapı yanı sensörü 4 dakikadır veri göndermiyor. Bağlantıyı ve beslemeyi kontrol et.</p></div>
-  <div class="card"><div class="r top"><h3>Eğilim analizi</h3><span class="pl w">Yüksek öncelik</span></div>
-    <p>Son 7 günde gece nemi ortalama %3 düştü; sıcaklık sabit. CO₂ gündüz saatlerinde yükseliyor.</p></div>
-  <div class="card"><div class="r top"><h3>Üretim önerisi</h3><span class="pl">Orta öncelik</span></div>
-    <p>Parti 12-A meyveleme aşamasında ve CO₂ üst sınıra yakın. Havalandırma süresini artırmayı değerlendir.</p>
-    <div class="act" id="ai"><button class="p" data-a="Onaylandı">Onayla</button><button data-a="Ertelendi">Şimdilik geç</button></div></div>
-  <div class="card"><div class="r top"><h3>Üretim analizi</h3><span class="pl">Orta öncelik</span></div>
-    <p>Parti 11-B verimi için yeterli veri var. Karşılaştırma için en az bir parti daha gerekiyor.</p></div>
-  <div class="card off"><div class="r top"><h3>Görüntü analizi</h3><span class="pl">İleri aşama</span></div>
-    <p>Kamera ile gelişim takibi sonraki sürümde. Doğrulanmadan hastalık teşhisi olarak sunulmayacak.</p></div>
+  <div class="card"><div class="r top"><h3>Anormallik tespiti</h3><span class="pl w">Yüksek öncelik</span></div><p>Yeterli sensör verisi toplandığında burada görünecek.</p></div>
+  <div class="card"><div class="r top"><h3>Eğilim analizi</h3><span class="pl w">Yüksek öncelik</span></div><p>Yeterli sensör verisi toplandığında burada görünecek.</p></div>
+  <div class="card"><div class="r top"><h3>Bakım uyarıları</h3><span class="pl w">Yüksek öncelik</span></div><p>Sensör bağlantısı kesilirse ya da mantıksız ölçüm gelirse burada uyarı çıkacak.</p></div>
+  <div class="card"><div class="r top"><h3>Üretim analizi</h3><span class="pl">Orta öncelik</span></div><p>Parti ve hasat kayıtları girildikten sonra görünecek.</p></div>
+  <div class="card"><div class="r top"><h3>Üretim önerileri</h3><span class="pl">Orta öncelik</span></div><p>Yeterli sensör verisi toplandığında burada görünecek.</p></div>
+  <div class="card off"><div class="r top"><h3>Görüntü analizi</h3><span class="pl">İleri aşama</span></div><p>Kamera ile gelişim takibi sonraki sürümde. Doğrulanmadan hastalık teşhisi olarak sunulmayacak.</p></div>
 </section>
 
 <section data-s="roller" hidden>
@@ -129,7 +116,7 @@ nav button[aria-current="page"]{color:var(--ink);font-weight:600;border-top-colo
   <div class="it" data-r="2"><div class="r"><b>İzleyici</b></div><div class="d">Yalnızca görüntüler. Kayıt giremez, öneri onaylayamaz.</div></div>
 </section>
 
-<p class="note">Panel, sensör durumu ve grafikler canlı veridir. Üretim, alarm ve yapay zekâ ekranları şimdilik örnek kayıtlarla gösteriliyor.</p>
+<p class="note">Panel, sensör durumu ve grafikler canlı veridir. Üretim, alarm ve yapay zekâ kayıtları sonraki adımda bağlanacak.</p>
 </main>
 
 <div id="login"><div style="width:100%;max-width:360px;margin:0 auto"><h1>Giriş yap</h1><p class="sub">Mantar Üretim Tesisi</p><input id="em" type="email" placeholder="E-posta" autocomplete="username"><input id="pw" type="password" placeholder="Şifre" autocomplete="current-password"><button id="go">Giriş</button><div id="err" class="st w" style="margin-top:10px"></div></div></div>
@@ -144,7 +131,7 @@ var $=function(s){return document.querySelector(s)};
 var S={t:null,h:null,c:null},last=0,role=2,R=["Yönetici","Operatör","İzleyici"];
 var M={
  t:{n:"Sıcaklık",u:"°C",min:10,max:35,lo:18,hi:24,mid:21.5,amp:1.8,f:function(v){return v.toFixed(1).replace(".",",")}},
- h:{n:"Bağıl nem",u:"%",min:50,max:100,lo:80,hi:95,mid:88,amp:4,f:function(v){return Math.round(v)}},
+ h:{n:"Nem",u:"%",min:50,max:100,lo:80,hi:95,mid:88,amp:4,f:function(v){return Math.round(v)}},
  c:{n:"CO₂",u:" ppm",min:300,max:2000,lo:400,hi:1000,mid:750,amp:180,f:function(v){return Math.round(v)}}
 };
 function pct(v,a,b){return Math.max(0,Math.min(100,(v-a)/(b-a)*100))}
