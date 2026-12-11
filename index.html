@@ -67,6 +67,7 @@ nav button{flex:1;border:0;background:none;padding:14px 0;font-size:13px;color:v
 nav button[aria-current="page"]{color:var(--ink);font-weight:600;border-top-color:var(--ok)}
 #login{position:fixed;inset:0;z-index:9;background:var(--bg);display:flex;align-items:center;padding:24px}#login[hidden]{display:none}#login input{display:block;width:100%;margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--surf);color:var(--ink);font:inherit}#go{width:100%;margin-top:14px;padding:12px;border-radius:8px;border:0;background:var(--ink);color:var(--bg);font-weight:600}
 .kick{border:1px solid var(--bad);color:var(--bad);background:none;border-radius:8px;padding:6px 10px;font:inherit;font-size:14px;cursor:pointer}
+.f{display:grid;gap:8px;margin-top:10px}.f input{font:inherit;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--surf);color:var(--ink);width:100%;margin-top:4px}summary{cursor:pointer}
 select{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--surf);color:var(--ink)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -88,10 +89,22 @@ select{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:8
 </section>
 
 <section data-s="uretim" hidden>
-  <h2>Üretim partileri</h2>
-  <div class="it"><div class="d">Henüz parti kaydı yok. Parti, blok sayısı ve başlangıç tarihi burada listelenecek.</div></div>
-  <h2>Hasat kayıtları</h2>
-  <div class="it"><div class="d">Henüz hasat kaydı yok. Hasat tarihi, miktarı ve toplam verim burada görünecek.</div></div>
+  <div id="pform" hidden>
+    <h2>Kayıt ekle</h2>
+    <details class="card"><summary><b>Yeni parti</b></summary><div class="f">
+      <input id="pa" type="text" placeholder="Parti adı (örn. Parti 12-A)" maxlength="40">
+      <input id="pb" type="number" inputmode="numeric" min="1" placeholder="Blok sayısı">
+      <label class="sub">Başlangıç tarihi<input id="pd" type="date"></label>
+      <div class="act"><button class="p" id="addp">Parti ekle</button></div></div></details>
+    <details class="card"><summary><b>Yeni hasat</b></summary><div class="f">
+      <select id="hp"></select>
+      <label class="sub">Hasat tarihi<input id="ht" type="date"></label>
+      <input id="hk" type="text" inputmode="decimal" placeholder="Miktar (kg)">
+      <div class="act"><button class="p" id="addh">Hasat ekle</button></div></div></details>
+    <div class="st w" id="pe" style="margin-top:8px"></div>
+  </div>
+  <h2>Partiler ve hasat</h2>
+  <div id="plist"></div>
 </section>
 
 <section data-s="alarm" hidden>
@@ -118,7 +131,7 @@ select{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:8
   <div class="it" data-r="2"><div class="r"><b>İzleyici</b></div><div class="d">Yalnızca görüntüler. Kayıt giremez, öneri onaylayamaz.</div></div>
 </section>
 
-<p class="note">Panel, sensör durumu ve grafikler canlı veridir. Üretim, alarm ve yapay zekâ kayıtları sonraki adımda bağlanacak.</p>
+<p class="note">Panel, sensör durumu ve grafikler canlı veridir. Alarm ve yapay zekâ kayıtları sonraki adımda bağlanacak.</p>
 </main>
 
 <div id="login"><div style="width:100%;max-width:360px;margin:0 auto"><h1 id="lt">Giriş yap</h1><p class="sub">Mantar Üretim Tesisi</p><input id="em" type="text" placeholder="Kullanıcı adı" autocomplete="username" autocapitalize="none" autocorrect="off"><input id="pw" type="password" placeholder="Şifre" autocomplete="current-password"><button id="go">Giriş</button><button id="sw" style="background:none;border:0;color:var(--mute);margin-top:12px;font:inherit;text-decoration:underline;cursor:pointer">Hesabın yok mu? Kayıt ol</button><div id="err" class="st w" style="margin-top:10px"></div></div></div>
@@ -127,7 +140,7 @@ select{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:8
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import {getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import {getDatabase,ref,onValue,query,limitToLast,get,set,remove} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
+import {getDatabase,ref,onValue,query,limitToLast,get,set,remove,push,update} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
 import {firebaseConfig} from "./config.js";
 var $=function(s){return document.querySelector(s)};
 var S={t:null,h:null,c:null},last=0,role=-1,R=["Yönetici","Operatör","İzleyici"];function RL(r){return r<0?(blocked?"Engelli":"Beklemede"):R[r]}
@@ -184,7 +197,7 @@ function go(k){
 }
 T.forEach(function(t){var b=document.createElement("button");b.textContent=t[1];b.dataset.k=t[0];b.onclick=function(){go(t[0])};$("#nav").appendChild(b)});
 function applyRole(){
- $("#role").textContent=loaded?RL(role):"…";$("#cur").textContent=loaded?RL(role):"…";
+ $("#role").textContent=loaded?RL(role):"…";$("#cur").textContent=loaded?RL(role):"…";$("#pform").hidden=!(role===0||role===1);prod();
  document.querySelectorAll("[data-r]").forEach(function(e){e.style.background=+e.dataset.r===role?"var(--zone)":"none";e.style.paddingLeft=+e.dataset.r===role?"10px":"0"});
  document.querySelectorAll("#ai button").forEach(function(b){b.disabled=role===2;b.title=role===2?"İzleyici bu işlemi yapamaz":""});
 }
@@ -192,7 +205,7 @@ document.querySelectorAll("#ai button").forEach(function(b){
  b.onclick=function(){$("#ai").innerHTML='<span class="st">'+b.dataset.a+' · '+R[role]+' · kayda alındı</span>'}
 });
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");
-var app=initializeApp(firebaseConfig),auth=getAuth(app),db=getDatabase(app),HIST=[],subs=[],dsubs=[],asubs=[],loaded=false,blocked=false,UL={},RO={},reg=false;
+var app=initializeApp(firebaseConfig),auth=getAuth(app),db=getDatabase(app),HIST=[],subs=[],dsubs=[],asubs=[],loaded=false,blocked=false,UL={},RO={},PT={},HS={},reg=false;
 function stop(a){a.forEach(function(f){f()});a.length=0}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function users(){
@@ -209,9 +222,11 @@ function users(){
 }
 function attach(){
  stop(dsubs);stop(asubs);
- if(role<0){S.t=S.h=S.c=null;last=0;HIST=[];panel();chart();users();return}
+ if(role<0){S.t=S.h=S.c=null;last=0;HIST=[];PT={};HS={};panel();chart();users();prod();return}
  dsubs.push(onValue(ref(db,"oda1/anlik"),function(s){var v=s.val();if(!v)return;S.t=v.t;S.h=v.h;S.c=v.c;last=v.ts?v.ts*1000:Date.now();panel()}));
  dsubs.push(onValue(query(ref(db,"oda1/gecmis"),limitToLast(2100)),function(s){HIST=[];s.forEach(function(c){HIST.push(c.val())});if(!$('[data-s="grafik"]').hidden)chart()}));
+ dsubs.push(onValue(ref(db,"uretim/partiler"),function(s){PT=s.val()||{};prod()}));
+ dsubs.push(onValue(ref(db,"uretim/hasatlar"),function(s){HS=s.val()||{};prod()}));
  if(role===0){
   asubs.push(onValue(ref(db,"kullanicilar"),function(s){UL=s.val()||{};users()}));
   asubs.push(onValue(ref(db,"roller"),function(s){RO=s.val()||{};users()}));
@@ -237,7 +252,7 @@ onAuthStateChanged(auth,function(u){
   listen(u);
  }else{
   stop(subs);stop(dsubs);stop(asubs);
-  S.t=S.h=S.c=null;last=0;HIST=[];role=-1;loaded=false;blocked=false;UL={};RO={};applyRole();panel();users();
+  S.t=S.h=S.c=null;last=0;HIST=[];role=-1;loaded=false;blocked=false;UL={};RO={};PT={};HS={};applyRole();panel();users();
  }
 });
 function toE(s){return s.indexOf("@")>0?s:s+"@mantar.local"}
@@ -255,6 +270,42 @@ $("#go").onclick=function(){
  if(reg&&p.length<6){er.textContent="Şifre en az 6 karakter olmalı.";return}
  (reg?createUserWithEmailAndPassword(auth,toE(u),p):signInWithEmailAndPassword(auth,toE(u),p)).catch(function(e){er.textContent=msg(e.code)});
 };
+function fd(s){var a=s.split("-");return +a[2]+" "+["Oca","Şub","Mar","Nis","May","Haz","Tem","Ağu","Eyl","Eki","Kas","Ara"][a[1]-1]+" "+a[0]}
+function fmt(n){return (Math.round(n*100)/100).toString().replace(".",",")}
+function today(){var d=new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
+function prod(){
+ var ids=Object.keys(PT).sort(function(a,b){return String(PT[b].baslangic).localeCompare(String(PT[a].baslangic))}),h="",del=role===0,cur=$("#hp").value,o="";
+ ids.forEach(function(id){o+='<option value="'+esc(id)+'"'+(id===cur?" selected":"")+'>'+esc(PT[id].ad)+'</option>'});
+ $("#hp").innerHTML=o||'<option value="">Önce parti ekle</option>';
+ if(!ids.length)h='<div class="it"><div class="d">Henüz parti kaydı yok.</div></div>';
+ ids.forEach(function(id){
+  var p=PT[id],hs=Object.keys(HS).filter(function(k){return HS[k].parti===id}).sort(function(a,b){return String(HS[b].tarih).localeCompare(String(HS[a].tarih))});
+  var t=hs.reduce(function(s,k){return s+HS[k].kg},0);
+  h+='<div class="card"><div class="r top"><h3>'+esc(p.ad)+'</h3>'+(del?'<button class="kick" data-dp="'+esc(id)+'">Sil</button>':'')+'</div><p>'+esc(p.blok)+' blok · başlangıç '+fd(p.baslangic)+'</p>';
+  hs.forEach(function(k){h+='<div class="it"><div class="r"><span>'+fd(HS[k].tarih)+'</span><span><b>'+fmt(HS[k].kg)+' kg</b>'+(del?' <button class="kick" data-dh="'+esc(k)+'">Sil</button>':'')+'</span></div></div>'});
+  h+=hs.length?'<div class="it"><div class="r"><b>Toplam verim</b><b>'+fmt(t)+' kg</b></div><div class="d">Blok başına ortalama '+fmt(t/p.blok)+' kg</div></div>':'<div class="d">Henüz hasat kaydı yok.</div>';
+  h+='</div>';
+ });
+ $("#plist").innerHTML=h;
+}
+$("#addp").onclick=function(){
+ var ad=$("#pa").value.trim(),b=parseInt($("#pb").value,10),d=$("#pd").value,er=$("#pe");er.textContent="";
+ if(!ad||!(b>0)||!d){er.textContent="Parti adı, blok sayısı ve başlangıç tarihi gerekli.";return}
+ push(ref(db,"uretim/partiler"),{ad:ad.slice(0,40),blok:b,baslangic:d,ts:Date.now()}).then(function(){$("#pa").value="";$("#pb").value="";$("#pd").value=""}).catch(function(){er.textContent="Kaydedilemedi. Yetkini kontrol et."});
+};
+$("#addh").onclick=function(){
+ var pi=$("#hp").value,t=$("#ht").value,kg=parseFloat($("#hk").value.replace(",",".")),er=$("#pe");er.textContent="";
+ if(!pi||!t||!(kg>0)){er.textContent="Parti, tarih ve miktar (kg) gerekli.";return}
+ push(ref(db,"uretim/hasatlar"),{parti:pi,tarih:t,kg:kg,ts:Date.now()}).then(function(){$("#hk").value=""}).catch(function(){er.textContent="Kaydedilemedi. Yetkini kontrol et."});
+};
+$("#plist").onclick=function(e){
+ var dp=e.target.dataset.dp,dh=e.target.dataset.dh,er=function(){alert("Silinemedi.")};
+ if(dp&&confirm("Bu parti ve tüm hasat kayıtları silinsin mi?")){
+  var u={};u["uretim/partiler/"+dp]=null;Object.keys(HS).forEach(function(k){if(HS[k].parti===dp)u["uretim/hasatlar/"+k]=null});
+  update(ref(db),u).catch(er);
+ }else if(dh&&confirm("Bu hasat kaydı silinsin mi?")){remove(ref(db,"uretim/hasatlar/"+dh)).catch(er)}
+};
+$("#ht").value=today();
 setInterval(panel,1000);
 panel();chart();applyRole();go("panel");
 </script>
